@@ -1,12 +1,10 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
+import Backup from './screens/Backup'
 import EntryScreen from './screens/EntryScreen'
 import ExercisePicker from './screens/ExercisePicker'
+import Exercises from './screens/Exercises'
 import Home from './screens/Home'
 import Session from './screens/Session'
-
-function Placeholder({ name }: { name: string }) {
-  return <h1>{name}</h1>
-}
 
 export default function App() {
   return (
@@ -16,8 +14,9 @@ export default function App() {
         <Route path="/session/:sessionId" element={<Session />} />
         <Route path="/session/:sessionId/add" element={<ExercisePicker />} />
         <Route path="/session/:sessionId/entry/:entryId" element={<EntryScreen />} />
-        <Route path="/exercises" element={<Placeholder name="Exercises" />} />
-        <Route path="/backup" element={<Placeholder name="Backup" />} />
+        <Route path="/exercises" element={<Exercises />} />
+        <Route path="/backup" element={<Backup />} />
+        <Route path="*" element={<Home />} />
       </Routes>
     </HashRouter>
   )
