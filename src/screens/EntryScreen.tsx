@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { db } from '../db/db'
+import { db, type Exercise } from '../db/db'
 import { getLastEntry, parseWeight, saveEntry } from '../db/entries'
 import { updateExercise } from '../db/exercises'
 import { formatDate, formatEntrySummary } from '../lib/format'
@@ -22,11 +22,11 @@ export default function EntryScreen() {
   const entryId = Number(params.entryId)
 
   const entry = useLiveQuery(() => db.entries.get(entryId).then((e) => e ?? null), [entryId])
-  const exercise = useLiveQuery(
+  const exercise = useLiveQuery<Exercise | null | undefined>(
     () => (entry ? db.exercises.get(entry.exerciseId).then((e) => e ?? null) : undefined),
     [entry?.exerciseId],
   )
-  const last = useLiveQuery(
+  const last = useLiveQuery<Awaited<ReturnType<typeof getLastEntry>> | null>(
     () => (entry ? getLastEntry(entry.exerciseId, sessionId).then((l) => l ?? null) : undefined),
     [entry?.exerciseId, sessionId],
   )
