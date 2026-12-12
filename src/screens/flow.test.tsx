@@ -49,3 +49,12 @@ test('session screen lists entries with summary and can remove one', async () =>
   await user.click(screen.getByRole('button', { name: /remove chest press/i }))
   await waitFor(async () => expect(await db.entries.count()).toBe(0))
 })
+
+test('opening a finished session removes its empty entries', async () => {
+  const sid = await db.sessions.add({ startedAt: 1000, finishedAt: 1100 })
+  const ex = await db.exercises.add({ name: 'Row', setting: '', archived: false, createdAt: 1 })
+  await db.entries.add({ sessionId: sid, exerciseId: ex, weightKg: null, reps: [], order: 0 })
+  window.location.hash = `#/session/${sid}`
+  render(<App />)
+  await waitFor(async () => expect(await db.entries.count()).toBe(0))
+})

@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { db } from '../db/db'
 import { listSessionEntries, removeEntry } from '../db/entries'
-import { deleteSession, finishSession } from '../db/sessions'
+import { deleteSession, finishSession, pruneEmptyEntries } from '../db/sessions'
 import { formatDate, formatEntrySummary } from '../lib/format'
 
 export default function Session() {
@@ -10,6 +11,12 @@ export default function Session() {
   const sessionId = Number(useParams().sessionId)
   const session = useLiveQuery(() => db.sessions.get(sessionId).then((s) => s ?? null), [sessionId])
   const entries = useLiveQuery(() => listSessionEntries(sessionId), [sessionId])
+  const finished = !!session?.finishedAt
+
+  // Past sessions are never finished again, so tidy up exercises left with no sets after editing.
+  useEffect(() => {
+    if (finished) void pruneEmptyEntries(sessionId)
+  }, [finished, sessionId])
 
   if (session === undefined || entries === undefined) return null
   if (session === null) {

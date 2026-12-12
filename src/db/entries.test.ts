@@ -120,3 +120,15 @@ describe('removeEntry and listSessionEntries', () => {
     expect((await listSessionEntries(now)).map((e) => e.exerciseName)).toEqual(['B'])
   })
 })
+
+describe('getLastEntry with empty entries', () => {
+  test('skips entries that have no reps', async () => {
+    const ex = await createExercise('Leg Press')
+    const s1 = await session(1000)
+    const s2 = await session(2000)
+    const now = await session(3000, false)
+    const real = await db.entries.add({ sessionId: s1, exerciseId: ex, weightKg: 80, reps: [10], order: 0 })
+    await db.entries.add({ sessionId: s2, exerciseId: ex, weightKg: null, reps: [], order: 0 })
+    expect((await getLastEntry(ex, now))?.entry.id).toBe(real)
+  })
+})

@@ -27,6 +27,7 @@ export async function getLastEntry(
   let best: { entry: Entry; session: Session } | undefined
   entries.forEach((entry, i) => {
     const session = sessions[i]
+    if (entry.reps.length === 0) return // an empty entry is not a real "last time"
     if (!session || session.id === beforeSessionId || session.startedAt >= cutoff) return
     if (!best || session.startedAt > best.session.startedAt) best = { entry, session }
   })

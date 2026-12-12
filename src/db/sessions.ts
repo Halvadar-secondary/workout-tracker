@@ -52,8 +52,17 @@ export async function listPastSessions(): Promise<Array<Session & { exerciseName
     .map((s) => ({
       ...s,
       exerciseNames: entries
-        .filter((e) => e.sessionId === s.id)
+        .filter((e) => e.sessionId === s.id && e.reps.length > 0)
         .sort((a, b) => a.order - b.order)
         .map((e) => names.get(e.exerciseId) ?? '?'),
     }))
+}
+
+/** Deletes a session's entries that have no reps (e.g. left empty while editing a past session). */
+export async function pruneEmptyEntries(sessionId: number): Promise<void> {
+  await db.entries
+    .where('sessionId')
+    .equals(sessionId)
+    .filter((e) => e.reps.length === 0)
+    .delete()
 }

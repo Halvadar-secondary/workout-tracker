@@ -6,6 +6,7 @@ import {
   finishSession,
   getActiveSession,
   listPastSessions,
+  pruneEmptyEntries,
   startSession,
 } from './sessions'
 
@@ -88,5 +89,27 @@ describe('listPastSessions', () => {
     const past = await listPastSessions()
     expect(past.map((s) => s.id)).toEqual([s2, s1])
     expect(past[0].exerciseNames).toEqual(['Chest Press', 'Leg Press'])
+  })
+})
+
+describe('empty entries in past sessions', () => {
+  test('listPastSessions leaves out exercises with no reps', async () => {
+    const a = await createExercise('A')
+    const b = await createExercise('B')
+    const s = await db.sessions.add({ startedAt: 1000, finishedAt: 1100 })
+    await db.entries.add({ sessionId: s, exerciseId: a, weightKg: 1, reps: [1], order: 0 })
+    await db.entries.add({ sessionId: s, exerciseId: b, weightKg: null, reps: [], order: 1 })
+    expect((await listPastSessions())[0].exerciseNames).toEqual(['A'])
+  })
+
+  test('pruneEmptyEntries deletes only the empty entries of that session', async () => {
+    const a = await createExercise('A')
+    const s1 = await db.sessions.add({ startedAt: 1000, finishedAt: 1100 })
+    const s2 = await db.sessions.add({ startedAt: 2000, finishedAt: 2100 })
+    const keep = await db.entries.add({ sessionId: s1, exerciseId: a, weightKg: 1, reps: [1], order: 0 })
+    await db.entries.add({ sessionId: s1, exerciseId: a, weightKg: null, reps: [], order: 1 })
+    const other = await db.entries.add({ sessionId: s2, exerciseId: a, weightKg: null, reps: [], order: 0 })
+    await pruneEmptyEntries(s1)
+    expect((await db.entries.toArray()).map((e) => e.id).sort()).toEqual([keep, other].sort())
   })
 })
